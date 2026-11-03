@@ -163,7 +163,7 @@ vim.diagnostic.config({ virtual_text = true,
 vim.api.nvim_create_autocmd("VimEnter", {
     callback = function()
     	vim.cmd("NvimTreeToggle")
-        vim.cmd("botright split | resize 8 | terminal powershell")
+        vim.cmd("botright split | resize 6 | terminal powershell")
     end,
 })
 
