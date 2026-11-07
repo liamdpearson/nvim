@@ -34,7 +34,8 @@ nnoremap <leader>ff <cmd>Telescope find_files<cr>
 nnoremap <leader>tr <cmd>NvimTreeToggle<cr>
 nnoremap <leader>vv <cmd>vsplit<cr>
 nnoremap <leader>hh <cmd>split<cr>
-nnoremap <leader>tt <cmd>rightbelow vsplit \| terminal powershell.exe<cr>
+nnoremap <leader>tv <cmd>rightbelow vsplit \| terminal powershell.exe<cr>
+nnoremap <leader>th <cmd>rightbelow split \| terminal powershell.exe<cr>
 
 " to get back to normal mode inside terminal
 tnoremap <Esc> <C-\><C-N>
