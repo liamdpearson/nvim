@@ -163,8 +163,10 @@ vim.diagnostic.config({ virtual_text = true,
 -- commands that run on open
 vim.api.nvim_create_autocmd("VimEnter", {
     callback = function()
+        vim.cmd("vsplit")
+        vim.cmd("wincmd l")
+        vim.cmd("rightbelow split | terminal powershell")
     	vim.cmd("NvimTreeToggle")
-        vim.cmd("botright split | resize 6 | terminal powershell")
     end,
 })
 
@@ -197,5 +199,3 @@ require('blink.cmp').setup({
     completion = { documentation = { auto_show = true } },
     sources = { default = { 'lsp', 'path', 'snippets', 'buffer' } },
 })
-
-EOF
