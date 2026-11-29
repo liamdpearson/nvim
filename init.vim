@@ -157,6 +157,16 @@ vim.lsp.config("jdtls", {
       init_options = { settings = java_settings },
 })
 vim.lsp.enable("jdtls")
+
+-- jdtls semantic tokens override treesitter colors (priority 125 vs 100); let treesitter own highlighting
+vim.api.nvim_create_autocmd("LspAttach", {
+    callback = function(args)
+        local client = vim.lsp.get_client_by_id(args.data.client_id)
+        if client and client.name == "jdtls" then
+            client.server_capabilities.semanticTokensProvider = nil
+        end
+    end,
+})
 vim.diagnostic.config({ virtual_text = true,
 			update_in_insert = false})
 
