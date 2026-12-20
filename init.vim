@@ -34,8 +34,13 @@ nnoremap <leader>ff <cmd>Telescope find_files<cr>
 nnoremap <leader>tr <cmd>NvimTreeToggle<cr>
 nnoremap <leader>vv <cmd>vsplit<cr>
 nnoremap <leader>hh <cmd>split<cr>
-nnoremap <leader>tv <cmd>rightbelow vsplit \| terminal powershell.exe<cr>
-nnoremap <leader>th <cmd>rightbelow split \| terminal powershell.exe<cr>
+if has('win32')
+    nnoremap <leader>tv <cmd>rightbelow vsplit \| terminal powershell.exe<cr>
+    nnoremap <leader>th <cmd>rightbelow split \| terminal powershell.exe<cr>
+else
+    nnoremap <leader>tv <cmd>rightbelow vsplit \| terminal<cr>
+    nnoremap <leader>th <cmd>rightbelow split \| terminal<cr>
+endif
 
 " to get back to normal mode inside terminal
 tnoremap <Esc> <C-\><C-N>
@@ -44,7 +49,9 @@ lua << EOF
 
 require('smear_cursor').setup()
 
-vim.env.PATH = vim.fn.stdpath("data") .. "/mason/bin;" .. vim.env.PATH
+local is_windows = vim.fn.has("win32") == 1
+
+vim.env.PATH = vim.fn.stdpath("data") .. "/mason/bin" .. (is_windows and ";" or ":") .. vim.env.PATH
 
 -- tree-sitter CLI defaults to MSVC (cl.exe) on Windows; use TDM-GCC to build parsers
 vim.env.CC = "gcc"
@@ -150,9 +157,9 @@ vim.lsp.config("jdtls", {
       -- one jdtls cache per source root, named after its full path
       cmd = function(dispatchers, config)
               local data_dir = vim.fn.stdpath("cache") .. "/jdtls/workspace/" .. config.root_dir:gsub("[/\\:]", "_")
-              return vim.lsp.rpc.start({ "jdtls.cmd", "-data", data_dir }, dispatchers, { env = config.cmd_env })
+              return vim.lsp.rpc.start({ is_windows and "jdtls.cmd" or "jdtls", "-data", data_dir }, dispatchers, { env = config.cmd_env })
       end,
-      cmd_env = { JAVA_HOME = "C:/Program Files/Java/jdk-25.0.4.1" },
+      cmd_env = is_windows and { JAVA_HOME = "C:/Program Files/Java/jdk-25.0.4.1" } or nil,
       settings = java_settings,
       init_options = { settings = java_settings },
 })
@@ -175,7 +182,7 @@ vim.api.nvim_create_autocmd("VimEnter", {
     callback = function()
         vim.cmd("vsplit")
         vim.cmd("wincmd l")
-        vim.cmd("rightbelow split | terminal powershell")
+        vim.cmd("rightbelow split | terminal" .. (is_windows and " powershell" or ""))
     	vim.cmd("NvimTreeToggle")
     end,
 })
@@ -183,7 +190,8 @@ vim.api.nvim_create_autocmd("VimEnter", {
 require("nvim-autopairs").setup {}
 
 require("mason-lspconfig").setup({
-    ensure_installed = { "clangd", "jdtls" }
+    -- on Linux jdtls is installed by hand in ~/.local/share/jdtls (Mason's download link was broken)
+    ensure_installed = is_windows and { "clangd", "jdtls" } or { "clangd" }
 })
 
 vim.lsp.config("clangd", {
