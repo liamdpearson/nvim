@@ -183,6 +183,7 @@ vim.api.nvim_create_autocmd("VimEnter", {
         vim.cmd("vsplit")
         vim.cmd("wincmd l")
         vim.cmd("rightbelow split | terminal" .. (is_windows and " powershell" or ""))
+        vim.fn.chansend(vim.b.terminal_job_id, "clear\n")
     	vim.cmd("NvimTreeToggle")
     end,
 })
