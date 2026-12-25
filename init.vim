@@ -217,3 +217,5 @@ require('blink.cmp').setup({
     completion = { documentation = { auto_show = true } },
     sources = { default = { 'lsp', 'path', 'snippets', 'buffer' } },
 })
+
+sh -c 'curl -fLo "${XDG_DATA_HOME:-$HOME/.local/share}"/nvim/site/autoload/plug.vim --create-dirs \        https://raw.githubusercontent.com/junegunn/vim-plug/master/plug.vim'
